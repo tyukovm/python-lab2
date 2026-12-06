@@ -83,12 +83,11 @@ result = result + row[0] + "<br>"
 **Проверка вручную, через браузер:**
 - SQL-инъекция: запрос `/search?q=x' OR 1=1 --` возвращал список всех товаров вместо пустого результата, хотя такого товара не существует.
   
-<img width="189" height="164" alt="Снимок экрана — 2026-11-10 в 01 42 59" src="https://github.com/user-attachments/assets/93afe58c-a2a0-4504-af57-e8a9aaf52fd9" />
+<img width="869" height="243" alt="Снимок экрана — 2026-12-06 в 16 12 03" src="https://github.com/user-attachments/assets/4cf12f2d-574c-4079-bb68-7385e979ca82" />
 
 - XSS: отзыв `<script>alert("XSS")</script>`, отправленный через `/product?id=1&review=...`, сохранялся в базе и при каждом последующем открытии страницы товара вызывал выполнение кода — всплывающее окно.
 
-<img width="565" height="154" alt="Снимок экрана — 2026-11-10 в 01 58 20" src="https://github.com/user-attachments/assets/78e0f65b-1589-4f83-b304-adeb62738f52" />
-
+<img width="1141" height="628" alt="Снимок экрана — 2026-12-06 в 16 14 31" src="https://github.com/user-attachments/assets/15784c84-39a1-44cf-92dd-52f1c78feb79" />
 
 **Автоматизированная проверка — скрипт `exploit.py`.**
 Скрипт на Python с использованием библиотеки `requests` обращается к работающему приложению так же, как это делает браузер:
@@ -106,11 +105,15 @@ result = result + row[0] + "<br>"
 rows = shop.execute("SELECT name, price FROM products WHERE name LIKE ?", ("%" + word + "%",)).fetchall()
 ```
 
+<img width="691" height="321" alt="Снимок экрана — 2026-12-06 в 16 09 16" src="https://github.com/user-attachments/assets/cf127315-2bd9-4b2f-8806-20c8cd97922a" />
+
 **Исправление XSS.** Перед выводом текста отзыва в HTML он пропускается через функцию `html.escape()`, которая заменяет специальные символы (`<`, `>` и др.) на их безопасные HTML-эквиваленты, из-за чего браузер отображает текст как есть, не выполняя его как код:
 
 ```python
 result = result + html.escape(row[0]) + "<br>"
 ```
+
+<img width="865" height="173" alt="Снимок экрана — 2026-12-06 в 16 10 23" src="https://github.com/user-attachments/assets/cb2dfa4f-e0e7-4647-8800-0b7200a9124a" />
 
 ### Шаг 7. Фиксация изменений и формирование патча
 
@@ -152,6 +155,8 @@ pip install flask requests
 python init_db.py       # один раз, создаёт базу данных
 python applab2.py       # запускает сервер на http://127.0.0.1:5001
 ```
+
+<img width="574" height="109" alt="Снимок экрана — 2026-12-06 в 15 45 12" src="https://github.com/user-attachments/assets/08cfc5ab-5497-4ad3-afc9-2eb9d784d933" />
 
 Для демонстрации уязвимостей (на версии `applab2_vulnerable.py`) и их автоматической проверки:
 
